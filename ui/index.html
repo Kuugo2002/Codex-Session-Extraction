@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script src="theme.js"></script>
+<title>Codex 会话提取器</title>
+<link rel="stylesheet" href="style.css">
+<script src="vendor/markdown-it/markdown-it.umd.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+ <div class="logo">&gt;_</div><b>Codex 会话提取器</b>
+ <span id="root" class="ellipsis"></span>
+ <button id="local" hidden>返回本机</button>
+ <button id="ssh"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 7l3 3-3 3m5 0h5"/></svg>远程 SSH</button>
+ <button id="choose" title="选择会话目录"><svg viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v11z"/></svg>选择目录</button>
+ <button id="refresh" title="刷新会话" aria-label="刷新会话"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button>
+ <button id="theme" aria-label="切换主题">
+  <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+ </button>
+</header>
+<aside>
+ <div class="filters">
+ <div class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" type="search" placeholder="搜索标题、项目或会话 ID" aria-label="搜索会话"></div>
+ <nav><button data-view="recent">未归档</button><button data-view="archive">已归档</button><button data-view="all" class="active">全部</button></nav>
+ <div class="line group-options"><select id="group" aria-label="会话分组方式"><option value="project" selected>按项目分类</option><option value="session">按会话 ID 分组</option><option value="none">不分类</option></select><button id="fold">全部展开</button></div>
+ <div class="line"><label><input type="checkbox" id="all">全选结果</label><span id="count"></span></div>
+ </div>
+ <div id="list"></div>
+</aside>
+<main>
+ <section><div class="eyebrow">会话预览</div><h2 id="title">正在读取会话…</h2><div id="meta" class="ellipsis"></div></section>
+ <div id="messages"></div>
+ <footer>
+ <div class="options"><label><input id="timestamps" type="checkbox" checked>时间戳</label><label><input id="progress" type="checkbox">过程消息</label><label><input id="metadata" type="checkbox">会话 ID 和路径</label></div>
+ <div class="line"><span id="selection"></span><button id="clear">清空勾选</button><button id="save" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>导出 Markdown</button></div>
+ </footer>
+</main>
+<dialog><h3 id="heading"></h3><pre id="detail"></pre><form method="dialog"><button>关闭</button></form></dialog>
+<dialog id="connection">
+ <form id="connect">
+  <h3>读取远程会话</h3>
+  <label for="host">SSH 主机</label>
+  <input id="host" list="hosts" placeholder="选择主机或输入 user@host" required autocomplete="off" autofocus>
+  <datalist id="hosts"></datalist>
+  <label for="directory">远程 Codex 目录（可选）</label>
+  <input id="directory" placeholder="默认使用 CODEX_HOME 或 ~/.codex">
+  <p>使用本机 SSH 配置和密钥。远程电脑需安装 Python 3，首次连接请先在终端确认主机指纹。</p>
+  <div class="line"><button type="button" id="cancel">取消</button><button id="connectButton">连接并读取</button></div>
+ </form>
+</dialog>
+</body></html>

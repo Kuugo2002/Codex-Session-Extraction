@@ -1,0 +1,6 @@
+/target/
+/gen/
+/.check/
+/*.log
+.DS_Store
+

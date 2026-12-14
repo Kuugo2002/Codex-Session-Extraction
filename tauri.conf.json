@@ -1,0 +1,12 @@
+{
+  "productName": "Codex Session Extraction",
+  "version": "0.1.0",
+  "identifier": "io.kuugo.codexsessions",
+  "build": { "frontendDist": "ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{ "title": "Codex 会话提取器", "width": 1140, "height": 760, "minWidth": 800, "minHeight": 560 }],
+    "security": { "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'" }
+  },
+  "bundle": { "active": true, "icon": ["icons/icon.png","icons/icon.ico"] }
+}
