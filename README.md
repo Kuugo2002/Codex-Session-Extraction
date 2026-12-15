@@ -39,3 +39,17 @@ cargo build --release --locked
 可执行文件位于 `target/release/`。直接使用 Cargo 构建会嵌入 `ui/`，更改前端资源后重新编译即可。需要平台安装包时，在对应系统安装 Tauri CLI 2，再从项目根目录执行 `cargo tauri build`。
 
 测试使用临时目录和合成日志。额外的只读扫描测试需要明确设置 `CODEX_HOME`，再执行 `cargo test --locked local_read_only -- --ignored --nocapture`，只输出统计信息。
+
+## 构建 Windows 安装包
+
+在 Windows 上准备好上述开发环境后，从项目根目录运行：
+
+```powershell
+.\build-windows.ps1
+```
+
+脚本优先使用已安装的 Tauri CLI 2。若未安装，脚本会通过 Node.js 自带的 npx 获取指定版本的 CLI。没有 Node.js 时，可先运行 `cargo install tauri-cli --version "^2" --locked`。首次构建需要联网下载依赖和 NSIS 工具。
+
+构建完成后，在 `target/release/bundle/nsis/` 下找到 `*-setup.exe`。安装向导支持简体中文和英文，默认仅为当前用户安装。目标电脑缺少 WebView2 时，安装程序需要联网获取运行时。
+
+也可在 GitHub 的 **Actions → Windows installer → Run workflow** 手动构建，完成后下载 `windows-installer` 构建产物并解压。
