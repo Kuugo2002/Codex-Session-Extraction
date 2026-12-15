@@ -1,0 +1,18 @@
+{
+  "bundle": {
+    "targets": ["deb", "rpm", "pacman"],
+    "publisher": "Kuugo2002",
+    "homepage": "https://github.com/Kuugo2002/Codex-Session-Extraction",
+    "category": "Utility",
+    "shortDescription": "Browse Codex sessions and export them to Markdown",
+    "linux": {
+      "deb": { "desktopTemplate": "packaging/linux.desktop", "recommends": ["openssh-client"] },
+      "rpm": { "desktopTemplate": "packaging/linux.desktop", "recommends": ["openssh-clients"] },
+      "pacman": {
+        "desktopTemplate": "packaging/linux.desktop",
+        "pkgname": "codex-session-extraction",
+        "optdepends": ["openssh: read sessions over SSH"]
+      }
+    }
+  }
+}

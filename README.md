@@ -53,3 +53,28 @@ cargo build --release --locked
 构建完成后，在 `target/release/bundle/nsis/` 下找到 `*-setup.exe`。安装向导支持简体中文和英文，默认仅为当前用户安装。目标电脑缺少 WebView2 时，安装程序需要联网获取运行时。
 
 也可在 GitHub 的 **Actions → Windows installer → Run workflow** 手动构建，完成后下载 `windows-installer` 构建产物并解压。
+
+## 构建 Linux 安装包
+
+在 Linux 上准备 Rust stable 和上述 Tauri 开发环境。脚本优先使用支持 pacman 的 Tauri CLI，缺少时通过 npx 获取 2.13.1。没有 Node.js 时可运行 `cargo install tauri-cli --version 2.13.1 --locked`。
+
+Arch Linux 上可用 `sudo pacman -S --needed base-devel webkit2gtk-4.1 librsvg` 安装构建依赖。请用普通用户运行脚本。生成 Arch 安装包需要 `makepkg`，其他发行版可使用 Docker，脚本会自动拉取 `archlinux:base-devel` 镜像完成打包。
+
+```sh
+./build-linux.sh       # 一次构建全部三种安装包
+./build-linux.sh deb   # 仅 Debian / Ubuntu
+./build-linux.sh rpm   # 仅 Fedora 等 RPM 系发行版
+./build-linux.sh arch  # 仅 Arch Linux
+```
+
+在项目根目录按目标系统选择一条安装命令。若目录内有多个版本，请将通配符替换成目标文件名。
+
+```sh
+sudo apt install ./target/release/bundle/deb/*.deb
+sudo dnf install ./target/release/bundle/rpm/*.rpm
+sudo pacman -U ./target/release/bundle/pacman/*.pkg.tar.zst
+```
+
+三种安装包共用当前 Linux 主机编译的二进制文件。目标系统需要兼容的 glibc 和 WebKitGTK 4.1。向较旧系统分发时，建议在对应系统上编译。远程 SSH 功能还需要本机安装 OpenSSH 客户端。
+
+也可在 GitHub 的 **Actions → Linux packages → Run workflow** 手动构建，下载并解压 `linux-packages`。该工作流使用 Ubuntu 24.04 x86_64。
