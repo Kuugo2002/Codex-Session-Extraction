@@ -1,6 +1,5 @@
 #[path = "projects.rs"]
 mod projects;
-use serde::Serialize;
 use serde_json::Value;
 use std::{
     collections::HashMap,
@@ -10,7 +9,7 @@ use std::{
     time::UNIX_EPOCH,
 };
 
-#[derive(Serialize, serde::Deserialize, Clone)]
+#[derive(serde::Deserialize, Clone)]
 pub struct Summary {
     pub title: String,
     pub id: String,
@@ -23,16 +22,15 @@ pub struct Summary {
     pub path: PathBuf,
 }
 
-#[derive(Serialize)]
 pub struct Message {
-    role: &'static str,
-    time: String,
-    text: String,
-    progress: bool,
+    pub role: &'static str,
+    pub time: String,
+    pub text: String,
+    pub progress: bool,
 }
-#[derive(Default, Serialize)]
+#[derive(Default)]
 pub struct Transcript {
-    messages: Vec<Message>,
+    pub messages: Vec<Message>,
     pub skipped: usize,
 }
 
@@ -131,19 +129,19 @@ fn summarize(path: &Path, names: &HashMap<String, String>) -> io::Result<Summary
                 break;
             }
         }
-        if let Some(m) = message(&v) {
-            if m.role == "user" {
-                title = m
-                    .text
-                    .trim()
-                    .lines()
-                    .next()
-                    .unwrap_or_default()
-                    .chars()
-                    .take(90)
-                    .collect();
-                break;
-            }
+        if let Some(m) = message(&v)
+            && m.role == "user"
+        {
+            title = m
+                .text
+                .trim()
+                .lines()
+                .next()
+                .unwrap_or_default()
+                .chars()
+                .take(90)
+                .collect();
+            break;
         }
     }
     if title.is_empty() && id.is_empty() {
@@ -258,7 +256,7 @@ pub fn parse(input: impl BufRead) -> io::Result<Transcript> {
     Ok(result)
 }
 
-#[derive(serde::Deserialize)]
+#[derive(Clone, Copy)]
 pub struct Options {
     pub progress: bool,
     pub timestamps: bool,

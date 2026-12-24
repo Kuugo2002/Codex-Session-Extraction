@@ -116,7 +116,10 @@ fn local_read_only() {
             Err(_) => errors += 1,
         }
     }
-    println!("rows={} failed={failed} empty={empty} skipped={skipped} errors={errors} messages={messages}",rows.len());
+    println!(
+        "rows={} failed={failed} empty={empty} skipped={skipped} errors={errors} messages={messages}",
+        rows.len()
+    );
     assert!(messages > 0);
     assert_eq!(errors, 0);
 }
@@ -193,4 +196,46 @@ fn legacy_project_name() {
     let (rows, _) = scan(&home).unwrap();
     assert_eq!(rows[0].project.as_ref().unwrap().name, "展示名称");
     fs::remove_dir_all(home).unwrap();
+}
+
+#[test]
+fn batch_export_keeps_original_markdown_and_reports_partial_failures() {
+    use crate::library::Source;
+    let dir = fixture();
+    let output = dir.join("out");
+    fs::create_dir(&output).unwrap();
+    let log = LOG.replace(
+        "完成",
+        "完成 ![演示](https://example.org/demo.png) <b>原文</b>",
+    );
+    fs::write(dir.join("one.jsonl"), &log).unwrap();
+    fs::write(dir.join("two.jsonl"), &log).unwrap();
+    fs::write(
+        dir.join("empty.jsonl"),
+        r#"{"type":"session_meta","payload":{"id":"empty"}}"#,
+    )
+    .unwrap();
+    let mut source = Source::Local(dir.clone());
+    let (rows, failed) = source.scan().unwrap();
+    assert_eq!(failed, 0);
+    let report = source.export(
+        &rows,
+        &output,
+        Options {
+            timestamps: true,
+            progress: true,
+            metadata: true,
+        },
+    );
+    assert_eq!(report.files.len(), 2);
+    assert_ne!(report.files[0], report.files[1]);
+    assert_eq!(report.errors.len(), 1);
+    assert!(report.errors[0].contains("没有可导出的对话消息"));
+    assert_eq!(report.skipped, 2);
+    for path in report.files {
+        let md = fs::read_to_string(path).unwrap();
+        assert!(md.contains("![演示](https://example.org/demo.png) <b>原文</b>"));
+        assert!(md.contains("正在检查") && md.contains("2026-01-01") && md.contains("/work/demo"));
+    }
+    fs::remove_dir_all(dir).unwrap();
 }

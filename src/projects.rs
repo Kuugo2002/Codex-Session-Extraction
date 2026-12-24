@@ -1,7 +1,7 @@
 use super::*;
 use rusqlite::{Connection, OpenFlags};
 
-#[derive(Clone, Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Deserialize)]
 pub struct Project {
     pub id: String,
     pub name: String,
@@ -38,7 +38,7 @@ fn pairs(db: &Connection, sql: &str) -> Vec<(String, String)> {
 }
 
 impl Projects {
-    fn from_db(&mut self, db: &Connection) {
+    fn load_db(&mut self, db: &Connection) {
         for (id, name) in pairs(db, "SELECT id,name FROM projects WHERE trim(name) <> ''") {
             self.by_id.insert(id.clone(), Project { id, name });
         }
@@ -138,7 +138,7 @@ pub fn assign(root: &Path, rows: &mut [Summary]) {
             OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
         ) {
             let _ = db.busy_timeout(std::time::Duration::from_millis(250));
-            projects.from_db(&db);
+            projects.load_db(&db);
             if !projects.by_id.is_empty() {
                 break;
             }

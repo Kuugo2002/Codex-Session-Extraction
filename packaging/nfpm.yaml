@@ -1,0 +1,27 @@
+name: codex-session-extraction
+arch: ${PACKAGE_ARCH}
+platform: linux
+version: ${PACKAGE_VERSION}
+release: "1"
+maintainer: Kuugo2002
+homepage: https://github.com/Kuugo2002/Codex-Session-Extraction
+description: Browse Codex sessions and export them to Markdown
+contents:
+  - src: ${APP_BINARY}
+    expand: true
+    dst: /usr/bin/codex-session-extraction
+    file_info:
+      mode: 0755
+  - src: packaging/linux.desktop
+    dst: /usr/share/applications/codex-session-extraction.desktop
+  - src: icons/icon.png
+    dst: /usr/share/icons/hicolor/512x512/apps/codex-session-extraction.png
+overrides:
+  deb:
+    depends: [libc6, libfontconfig1, libxkbcommon-x11-0, libwayland-client0, libvulkan1]
+    recommends: [openssh-client, xdg-desktop-portal]
+  rpm:
+    depends: [glibc, fontconfig, libxkbcommon-x11, wayland-libs, vulkan-loader]
+    recommends: [openssh-clients, xdg-desktop-portal]
+  archlinux:
+    depends: [glibc, fontconfig, libxkbcommon-x11, wayland, vulkan-icd-loader]

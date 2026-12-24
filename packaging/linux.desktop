@@ -2,8 +2,8 @@
 Type=Application
 Name=Codex 会话提取器
 Comment=浏览 Codex 会话并导出为 Markdown
-Exec={{exec}}{{exec_arg}}
-StartupWMClass={{exec}}
-Icon={{icon}}
-Categories={{categories}}
+Exec=codex-session-extraction
+StartupWMClass=codex-session-extraction
+Icon=codex-session-extraction
+Categories=Utility;
 Terminal=false

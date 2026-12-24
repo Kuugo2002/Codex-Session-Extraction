@@ -5,10 +5,10 @@ use std::{
     process::{Command, Stdio},
 };
 
-#[derive(Clone, Deserialize)]
+#[derive(Clone)]
 pub struct Remote {
-    host: String,
-    directory: String,
+    pub host: String,
+    pub directory: String,
 }
 
 fn valid_host(host: &str) -> bool {
@@ -46,7 +46,6 @@ fn aliases(config: &str) -> Vec<String> {
     hosts
 }
 
-#[tauri::command]
 pub fn ssh_hosts() -> Vec<String> {
     dirs::home_dir()
         .and_then(|dir| std::fs::read_to_string(dir.join(".ssh/config")).ok())
@@ -121,7 +120,7 @@ impl Remote {
         Ok(output.stdout)
     }
 
-    pub fn scan(&mut self) -> Result<(String, Vec<Summary>, usize), String> {
+    pub fn scan(&mut self) -> Result<(Vec<Summary>, usize), String> {
         let data = self.request("").map_err(|e| e.to_string())?;
         let result: Listing =
             serde_json::from_slice(&data).map_err(|e| format!("远程目录响应无效：{e}"))?;
@@ -134,11 +133,7 @@ impl Remote {
                 entry.summary
             })
             .collect();
-        Ok((
-            format!("SSH · {} · {}", self.host, self.directory),
-            rows,
-            result.failed,
-        ))
+        Ok((rows, result.failed))
     }
 
     pub fn read(&self, item: &Summary) -> io::Result<Transcript> {
