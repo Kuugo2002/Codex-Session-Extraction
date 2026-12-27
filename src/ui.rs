@@ -291,6 +291,15 @@ impl Extractor {
                     .child(label.clone())
                     .tooltip(move |w, cx| Tooltip::new(label.clone()).build(w, cx)),
             )
+            .child(self.toolbar_actions(dark, busy, cx))
+    }
+
+    fn toolbar_actions(&self, dark: bool, busy: bool, cx: &mut Context<Self>) -> impl IntoElement {
+        h_flex()
+            .gap_2()
+            .flex_shrink_0()
+            // Keep Windows caption hit testing from swallowing button clicks.
+            .when(cfg!(target_os = "windows"), |actions| actions.occlude())
             .when(matches!(self.source, Some(Source::Ssh(_))), |bar| {
                 bar.child(
                     Button::new("local")
